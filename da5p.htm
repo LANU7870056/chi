@@ -249,7 +249,7 @@ th {
         // 檢查 da1 的民國年份是否為當前年份 (115)
         const isDa1ThisYear = (da1Obj.minguoYear === currentMinguoYear);
         // 檢查 da2 的月份是否為本月份
-        const isDa2ThisMonth = (da2Obj.month === currentMonth);
+        const isDa2ThisMonth = (da2Obj.month === currentMonth) || (da2Obj.month === currentMonth+1);
 
         return isDa1ThisYear && isDa2ThisMonth && isIncEmpty;
       });
