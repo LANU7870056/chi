@@ -104,6 +104,9 @@
       <p id="last-update">最後更新時間：尚未更新</p>
     </div>
 
+<div id="result"></div>
+
+
     <!-- 股票與股價呈現表格 -->
     <div class="stock-table-container">
       <table class="stock-table">
@@ -129,16 +132,43 @@ var ss = "2002,2317,2303,2330,2354,2610,4906,6182,6770,6781,00401A,00403A,00406A
     // 替換為您的 Google Apps Script 網頁應用程式網址  data7.xlsx
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyjJZBpATGA5B8Abc3ubGkah3iK_iYTOb-pJt4siMVnApNuWAcpaAD2QPuAUCa3v7kz3w/exec";
 
-    // 設定 Cookie 的輔助函數
+
+function getCookie(name) {
+    const cookies = document.cookie.split("; ");
+    for (let item of cookies) {
+        const [key, ...valParts] = item.split("=");
+        if (key === name) {
+            return decodeURIComponent(valParts.join("="));
+        }
+    }
+    return "";
+}
+
+
+ // 設定 Cookie 的輔助函數
     function setCookie(name, value, days) {
         let expires = "";
         if (days) {
             let date = new Date();
-            date.setTime(date.getTime() + (days * 1 * 60 * 1000));
+	    let currentHour = date.getHours(); // 0 - 23
+
+	if (currentHour >= 14 || currentHour < 9) {
+            // 單位：小時 (days * 時 * 分 * 秒 * 毫秒)
+            
+	    date.setTime(date.getTime() + (5 * 60 * 60 * 1000));
+        } else {
+            // 其他時間（09:00 ~ 13:59）：單位：分鐘 (days * 分 * 秒 * 毫秒)
+            date.setTime(date.getTime() + (1 * 60 * 1000));
+        }
+
             expires = "; expires=" + date.toUTCString();
         }
         document.cookie = name + "=" + encodeURIComponent(value) + expires + "; path=/";
     }
+
+
+
+
 
     // 更新並繪製表格
     function renderStockTable(stockStr, priceStr) {
@@ -170,6 +200,12 @@ var ss = "2002,2317,2303,2330,2354,2610,4906,6182,6770,6781,00401A,00403A,00406A
         const statusEl = document.getElementById("status");
         const timeEl = document.getElementById("last-update");
 
+const pr2Value = getCookie("pr2");
+const sValue = getCookie("s");
+
+//alert(pr2Value);
+
+if (!pr2Value || pr2Value.trim() === "") {
         try {
             // 發送 GET 請求到 GS
             const response = await fetch(WEB_APP_URL);
@@ -199,6 +235,40 @@ var ss = "2002,2317,2303,2330,2354,2610,4906,6182,6770,6781,00401A,00403A,00406A
             statusEl.innerText = "狀態：連線錯誤，請檢查主控台 (Console)";
         }
     }
+}
+
+{
+  const sValue = getCookie("s");
+        const pr2Value = getCookie("pr2");
+// 3. 將逗號分隔字串轉為陣列，並逐列組成表格內容
+        const sArr = sValue ? sValue.split(",") : [];
+        const pr2Arr = pr2Value ? pr2Value.split(",") : [];
+        const maxLength = Math.max(sArr.length, pr2Arr.length);
+
+        let rowsHTML = "";
+        for (let i = 0; i < maxLength; i++) {
+            rowsHTML += `
+                <tr>
+                    <td style="padding: 8px;">${sArr[i] || ""}</td>
+                    <td style="padding: 8px;">${pr2Arr[i] || ""}</td>
+                </tr>
+            `;
+        }
+
+        // 建立完整 HTML 表格
+        const tableHTML = `
+            <table border="1" style="border-collapse: collapse; text-align: left; width: 300px;">
+              
+                <tbody>
+                    ${rowsHTML}
+                </tbody>
+            </table>
+        `;
+
+        // 插入到網頁中
+        document.getElementById("result").innerHTML = tableHTML;
+}
+
 
     // 1. 畫面一載入完成立即執行一次
     window.addEventListener("DOMContentLoaded", () => {
