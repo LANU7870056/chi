@@ -246,10 +246,7 @@ if (!pr2Value || pr2Value.trim() === "") {  //若空值，請求GS
 }
 
 {
-
-//
-//{
-  	const sValue = getCookie("s");
+ 	const sValue = getCookie("s");
         const pr2Value = getCookie("pr2");
 // 3. 將逗號分隔字串轉為陣列，並逐列組成表格內容
         const sArr = sValue ? sValue.split(",") : [];
@@ -280,9 +277,8 @@ if (!pr2Value || pr2Value.trim() === "") {  //若空值，請求GS
  let date = new Date();
 	    let currentHour = date.getHours(); // 0 - 23
 
-if (currentHour >= 14 || currentHour < 9){
-        document.getElementById("result").innerHTML = tableHTML;}
-//}
+if (currentHour >= 14 || currentHour < 9){document.getElementById("result").innerHTML = tableHTML;}
+
 }
 
 
