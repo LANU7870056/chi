@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>透過 GAS 讀取 da7.txt</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      margin: 24px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 320px;
+      margin-top: 12px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: #f4f4f4;
+    }
+    td:last-child, th:last-child {
+      text-align: right;
+    }
+    #status {
+      color: #555;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>股票 / ETF 報價清單 (GAS API)</h2>
+  <div id="status">正在從 Google Apps Script 載入資料...</div>
+
+  <table id="data-table" style="display: none;">
+    <thead>
+      <tr>
+        <th>代號</th>
+        <th>價格</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+
+  <script>
+    // 請將下方引號內的字串替換為你部署後取得的 GAS 網頁應用程式網址（結尾為 /exec）
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyNcmeYdpmawJdkbsQpKujdPtkuJmz4oFhTJwXneSYToHGSi2zgxis6Pv9cS3qtqUoQug/exec";
+
+    // 設定 Cookie 的輔助函式（預設有效期限 7 天）
+    function setCookie(name, value, days = 7) {
+      const expires = new Date(Date.now() + days * 864e5).toUTCString();
+      document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; expires=${expires}; path=/`;
+    }
+
+    async function fetchFromGAS() {
+      const statusEl = document.getElementById("status");
+      const tableEl = document.getElementById("data-table");
+      const tbodyEl = document.getElementById("table-body");
+
+      try {
+        const response = await fetch(GAS_WEB_APP_URL);
+        const json = await response.json();
+
+        if (json.status !== "success") {
+          throw new Error(json.message);
+        }
+
+        const codes = [];
+        const prices = [];
+
+        json.data.forEach(item => {
+          const tr = document.createElement("tr");
+          codes.push(item.code);
+          prices.push(item.price);
+          tr.innerHTML = `<td>${item.code}</td><td>${item.price}</td>`;
+          tbodyEl.appendChild(tr);
+        });
+
+        const a1 = codes.join(",");
+        const a2 = prices.join(",");
+
+        // 將 a1 存入 Cookie 變數 s，a2 存入 Cookie 變數 pr2
+        setCookie("s", a1);
+        setCookie("pr2", a2);
+
+        statusEl.textContent = `成功載入 ${json.data.length} 筆資料`;
+        tableEl.style.display = "table";
+
+      } catch (error) {
+        console.error("讀取失敗:", error);
+        statusEl.style.color = "red";
+        statusEl.textContent = "讀取失敗：" + error.message;
+      }
+    }
+
+    fetchFromGAS();
+  </script>
+
+</body>
+</html>
