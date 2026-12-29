@@ -29,11 +29,109 @@
       font-size: 14px;
     }
   </style>
+
+
+  <style>
+      body {
+        margin: 0;
+        padding: 20px 0;
+        min-height: 100vh;
+        background-color: #580000;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      /* 中間卡片主體 */
+      .card {
+        background-color: #ffffff;
+        border-radius: 16px;
+        padding: 20px;
+        width: 98%;
+        max-width: 800px;
+        margin: 0 auto;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      /* 頂部標題列與 Home 圖示 */
+      .header-bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+        min-height: 36px;
+      }
+
+      .home-icon {
+        height: 40px;
+        width: auto;
+        cursor: pointer;
+        transition: transform 0.2s, opacity 0.2s;
+      }
+
+      /* 狀態訊息區域 */
+      .status-container p {
+        max-width: 100%;
+        word-break: break-all;
+        margin: 8px 0;
+        color: #555;
+        font-size: 14px;
+      }
+
+      /* 表格樣式設定 */
+      .stock-table-container {
+        margin-top: 16px;
+        overflow-x: auto;
+      }
+
+      table.stock-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+        font-size: 16px;
+      }
+
+      table.stock-table th {
+        background-color: #f2f2f2;
+        color: #333;
+        padding: 10px;
+        border: 1px solid #ddd;
+        font-weight: bold;
+      }
+
+      table.stock-table td {
+        padding: 8px;
+        border: 1px solid #ddd;
+      }
+
+      table.stock-table tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+
+      table.stock-table tr:hover {
+        background-color: #f1f1f1;
+      }
+    </style>
+
+
+
 </head>
 <body>
 
-  <h2>股票 / ETF 報價清單 (GAS API)</h2>
-  <div id="status">正在從 Google Apps Script 載入資料...</div>
+  <div id="status"></div>
+
+<div class="card">
+    <div class="header-bar">
+      <a href="index.htm" class="home-link" title="返回首頁">
+        <img src="home.png" alt="首頁" class="home-icon">
+      </a>
+      <h2 style="font-size: 20px; color: #00F; margin: 0 0 0 10px;">股票資產群組配置</h2>
+    </div>
+
+
 
   <table id="data-table" style="display: none;">
     <thead>
@@ -86,7 +184,7 @@
         setCookie("s", a1);
         setCookie("pr2", a2);
 
-        statusEl.textContent = `成功載入 ${json.data.length} 筆資料`;
+        //statusEl.textContent = `成功載入 ${json.data.length} 筆資料`;
         tableEl.style.display = "table";
 
       } catch (error) {
